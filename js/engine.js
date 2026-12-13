@@ -22,7 +22,7 @@
 
   NR.DEFAULTS = {
     settings: { apiKey: '', region: 'any', lang: 'en', windowDays: 7, perSeed: 50, demo: false,
-      dailyQuota: 10000, cacheHours: 6, warnUnits: 1200 },
+      dailyQuota: 3000, cacheHours: 6, warnUnits: 1200 },
     hot: { minViews: 1000000, maxSubs: 50000, minRatio: 20, maxAge: 90 },
     filters: { text: '', minViews: 0, maxSubs: 0, minRatio: 0, maxAge: 0, seed: '', onlyHot: false,
       shortsOnly: true, sort: 'viewsPerDay', view: 'videos', chanMinViews: 1000000 },
@@ -74,7 +74,7 @@
     return q;
   };
 
-  NR.cap = function () { return Math.max(100, Number(NR.state.settings.dailyQuota) || 10000); };
+  NR.cap = function () { return Math.max(100, Number(NR.state.settings.dailyQuota) || 3000); };
   NR.remaining = function () { return Math.max(0, NR.cap() - NR.quota().used); };
 
   NR.spend = function (units) {
