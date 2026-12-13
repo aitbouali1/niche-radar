@@ -452,7 +452,7 @@
   function fillSettingsInputs() {
     $('apiKey').value = S.settings.apiKey || '';
     $('perSeed').value = String(S.settings.perSeed || 50);
-    $('dailyQuota').value = String(S.settings.dailyQuota || 10000);
+    $('dailyQuota').value = String(S.settings.dailyQuota || 3000);
     $('cacheHours').value = String(S.settings.cacheHours === 0 ? 0 : (S.settings.cacheHours || 6));
     $('warnUnits').value = String(S.settings.warnUnits || 1200);
     $('demoMode').checked = !!S.settings.demo;
@@ -462,7 +462,7 @@
     const wasDemo = !!S.settings.demo;
     S.settings.apiKey = $('apiKey').value.trim();
     S.settings.perSeed = Number($('perSeed').value) || 50;
-    S.settings.dailyQuota = Math.max(100, Number($('dailyQuota').value) || 10000);
+    S.settings.dailyQuota = Math.max(100, Number($('dailyQuota').value) || 3000);
     S.settings.cacheHours = Math.max(0, Number($('cacheHours').value));
     S.settings.warnUnits = Math.max(0, Number($('warnUnits').value));
     S.settings.demo = $('demoMode').checked;
