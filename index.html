@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Niche Radar — trending Shorts on small channels</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="radar"></span>
+    <h1>Niche Radar</h1>
+    <span class="tag">Shorts pulling big views on channels with few subscribers</span>
+  </div>
+  <div class="topright">
+    <div class="quota" id="quotaPill" title="YouTube Data API units spent today (resets midnight US Pacific)">
+      <span id="quotaText">Quota</span>
+      <span class="qbar"><i id="quotaBar"></i></span>
+    </div>
+    <button id="btnSaved" class="ghost" type="button">Saved</button>
+    <button id="btnSettings" class="ghost" type="button">Settings</button>
+  </div>
+</header>
+
+<div id="demoBanner" class="banner demo hidden">DEMO MODE — every row below is fake data generated inside the page. No request goes to YouTube. Turn it off in Settings once you have a key.</div>
+<div id="keyBanner" class="banner warn hidden">No API key yet. Open <b>Settings</b>, paste your YouTube Data API key, press <b>Test key</b>.</div>
+
+<main>
+  <section class="panel">
+    <div class="row">
+      <label class="grow">Seeds <span class="hint">one per line, or comma separated — every seed costs 100 units</span>
+        <textarea id="seeds" rows="4" spellcheck="false" placeholder="ranking&#10;satisfying&#10;gorilla tag"></textarea>
+      </label>
+      <div class="col narrow">
+        <label>Region <select id="region"></select></label>
+        <label>Language <select id="lang"></select></label>
+        <label>Window <select id="window">
+          <option value="7">Last 7 days</option>
+          <option value="14">Last 14 days</option>
+          <option value="30">Last 30 days</option>
+        </select></label>
+      </div>
+      <div class="col runcol">
+        <button id="btnRun" class="primary" type="button">Find trends</button>
+        <span id="est" class="hint"></span>
+        <div id="progress" class="progress hidden"><span class="pbar"><i id="pbar"></i></span><span id="ptext" class="hint"></span></div>
+      </div>
+    </div>
+    <div class="row chipsrow">
+      <span class="hint">Presets</span>
+      <div id="presets" class="chips"></div>
+    </div>
+  </section>
+
+  <section class="panel hotrule">
+    <span class="lbl">Hot rule</span>
+    <label>Views &ge; <input id="tMinViews" type="number" min="0" step="100000"></label>
+    <label>and Subs &le; <input id="tMaxSubs" type="number" min="0" step="1000"></label>
+    <span class="or">or</span>
+    <label>Views &divide; Subs &ge; <input id="tMinRatio" type="number" min="0" step="1"></label>
+    <span class="or">or</span>
+    <label>Channel age &le; <input id="tMaxAge" type="number" min="0" step="1"> days</label>
+    <label class="check"><input id="onlyHot" type="checkbox"> Only hot</label>
+  </section>
+
+  <section class="panel filters">
+    <label>Search <input id="fText" type="search" placeholder="title or channel"></label>
+    <label>Min views <input id="fMinViews" type="number" min="0" step="10000"></label>
+    <label>Max subs <input id="fMaxSubs" type="number" min="0" step="1000"></label>
+    <label>Min ratio <input id="fMinRatio" type="number" min="0" step="1"></label>
+    <label>Max age <input id="fMaxAge" type="number" min="0" step="1"> d</label>
+    <label>Seed <select id="fSeed"><option value="">all</option></select></label>
+    <label>Sort <select id="sortSel">
+      <option value="viewsPerDay">Views per day</option>
+      <option value="views">Views</option>
+      <option value="ratio">Views per subscriber</option>
+      <option value="subs">Subscribers</option>
+      <option value="channelAgeDays">Channel age</option>
+      <option value="publishedAt">Publish date</option>
+    </select></label>
+    <label class="check" title="Keep only videos whose own original-aspect thumbnail is vertical, and that run 3 minutes or less"><input id="fShorts" type="checkbox" checked> Shorts only</label>
+    <label id="wrapChanMin" class="hidden" title="Channels view: hide channels whose matched videos do not add up to this many views">Min total views <input id="fChanMinViews" type="number" min="0" step="100000"></label>
+    <span id="shortsStats" class="hint"></span>
+    <span class="spacer"></span>
+    <span class="acts">
+      <button id="btnCsv" class="ghost" type="button">Export CSV</button>
+      <button id="btnClear" class="ghost" type="button">Clear</button>
+    </span>
+  </section>
+
+  <section class="panel results">
+    <div class="resulthead">
+      <div class="viewtabs" id="viewTabs">
+        <button data-view="videos" class="on" type="button">Videos</button>
+        <button data-view="channels" type="button">Channels</button>
+      </div>
+      <span id="count">No results yet</span>
+      <span id="status" class="hint"></span>
+    </div>
+    <div id="errors" class="errors hidden"></div>
+    <div class="tablewrap">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th class="c-hot" title="Matches the hot rule">&#9733;</th>
+            <th class="c-title" data-sort="title">Title</th>
+            <th data-sort="channel">Channel</th>
+            <th class="num" data-sort="subs">Subs</th>
+            <th class="num" data-sort="views">Views</th>
+            <th class="num" data-sort="viewsPerDay">Views/day</th>
+            <th class="num" data-sort="ratio">Views/subs</th>
+            <th class="num" data-sort="channelAgeDays">Chan age</th>
+            <th class="num" data-sort="publishedAt">Published</th>
+            <th class="num" data-sort="durationSec">Len</th>
+            <th class="num c-short" title="Verified from the video's own original-aspect thumbnail; # means #shorts in the title or description">Short</th>
+            <th>Seed</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <table id="tblChannels" class="hidden">
+        <thead>
+          <tr>
+            <th class="c-hot" title="Small channel, big views">&#9733;</th>
+            <th class="c-title" data-sort="channel">Channel</th>
+            <th class="num" data-sort="subs" title="Lowest first by default">Subs</th>
+            <th class="num" data-sort="totalViews">Total views</th>
+            <th class="num" data-sort="bestViews">Best video</th>
+            <th class="num" data-sort="count">Videos</th>
+            <th class="num" data-sort="ratio">Views/subs</th>
+            <th class="num" data-sort="viewsPerDay">Views/day</th>
+            <th class="num" data-sort="channelAgeDays">Chan age</th>
+            <th>Seeds</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyCh"></tbody>
+      </table>
+      <div id="empty" class="empty">Run a search: type seeds above and press <b>Find trends</b>.</div>
+    </div>
+  </section>
+</main>
+
+<div id="scrim" class="scrim hidden"></div>
+
+<aside id="settingsPanel" class="drawer hidden" aria-label="Settings">
+  <div class="drawerhead"><h2>Settings</h2><button class="x" data-close type="button">&times;</button></div>
+  <div class="drawerbody">
+    <label class="field">YouTube Data API key
+      <div class="keyrow">
+        <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza...">
+        <button id="btnEye" class="ghost" type="button">Show</button>
+      </div>
+      <span class="hint">Stored only in this browser on this computer. Never sent anywhere except googleapis.com.</span>
+    </label>
+    <div class="rowbtns">
+      <button id="btnTest" class="ghost" type="button">Test key</button>
+      <span id="testResult" class="hint"></span>
+    </div>
+    <details class="help">
+      <summary>Where do I get a key? (2 minutes, free)</summary>
+      <ol>
+        <li>Go to <b>console.cloud.google.com</b> and create a project (any name).</li>
+        <li><b>APIs &amp; Services &rarr; Library</b> &rarr; search <b>YouTube Data API v3</b> &rarr; <b>Enable</b>.</li>
+        <li><b>APIs &amp; Services &rarr; Credentials</b> &rarr; <b>Create credentials</b> &rarr; <b>API key</b>.</li>
+        <li>Copy the key (starts with AIza) and paste it above.</li>
+        <li>Desktop app: leave <b>Application restrictions = None</b>. Web version: choose <b>HTTP referrers</b> and add <code>yourname.github.io/*</code>.</li>
+      </ol>
+    </details>
+
+    <div class="grid2">
+      <label class="field">Results per seed
+        <select id="perSeed"><option value="10">10</option><option value="25">25</option><option value="50">50</option></select>
+      </label>
+      <label class="field">Daily quota (units)
+        <input id="dailyQuota" type="number" min="100" step="100">
+      </label>
+      <label class="field">Cache hours
+        <input id="cacheHours" type="number" min="0" step="1">
+      </label>
+      <label class="field">Warn above (units)
+        <input id="warnUnits" type="number" min="0" step="100">
+      </label>
+    </div>
+    <label class="check big"><input id="demoMode" type="checkbox"> Demo mode — fake data, no key needed</label>
+    <p class="hint">Cached seeds are not paid for twice. Quota resets at midnight US Pacific; Google counts it, this counter is an estimate. <button id="btnResetQuota" class="link" type="button">Reset today's counter</button></p>
+    <div class="rowbtns">
+      <button id="btnSaveSettings" class="primary" type="button">Save</button>
+      <button class="ghost" data-close type="button">Close</button>
+    </div>
+  </div>
+</aside>
+
+<aside id="savedPanel" class="drawer hidden" aria-label="Saved searches">
+  <div class="drawerhead"><h2>Saved searches</h2><button class="x" data-close type="button">&times;</button></div>
+  <div class="drawerbody">
+    <div class="rowbtns">
+      <input id="saveName" type="text" placeholder="Name this search (e.g. VR games)">
+      <button id="btnSaveSearch" class="ghost" type="button">Save current</button>
+    </div>
+    <div id="savedList" class="savedlist"></div>
+  </div>
+</aside>
+
+<script src="config.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
