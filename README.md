@@ -79,7 +79,7 @@ The page is static: no build step, no server, no framework. Everything runs in t
 
 ## 5. Quota: read this once
 
-Google gives a free key **10,000 units per day**, resetting at midnight US Pacific.
+Google's free default is **10,000 units per day**, resetting at midnight US Pacific. The project your key lives in is capped at **3,000 units a day** (Google Cloud -> IAM & Admin -> Quotas -> YouTube Data API v3, Queries per day), so expect about **29 seeds a day**. If you ever need more, raise that cap in the same place.
 
 | Call | Units |
 |---|---|
@@ -139,7 +139,7 @@ README.md                   this file
 | "The key was rejected as invalid" | Wrong or deleted key. Copy it again from Google Cloud → Credentials. |
 | "YouTube Data API v3 is not enabled" | Enable the API on the project that owns the key (Library → YouTube Data API v3 → Enable). |
 | "This key has an application restriction that blocks this page" | Desktop: set restrictions to **None**. Web: add `yourname.github.io/*` as an HTTP referrer. |
-| "The daily quota for this key is used up" | 10,000 units gone for today. Resets midnight US Pacific. Run fewer seeds tomorrow, or use cache. |
+| "The daily quota for this key is used up" | The daily cap is spent: 3,000 units for this project. Resets midnight US Pacific. Run fewer seeds tomorrow, or use cache. |
 | Table stays empty, no error | Every seed returned 0 results: the seed is too narrow, or the window too short, or the language filter excludes it. |
 | Demo mode on | Every row is fake, generated in the page, including the Shorts verdicts. Nothing is sent to YouTube. Turn it off in Settings. |
 | Rows marked `?` in the Short column | The video's thumbnail did not load, so the aspect could not be read. The row is kept rather than dropped; click the title to check it by hand. |
